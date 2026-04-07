@@ -1,51 +1,41 @@
 # Despliegue en Raspberry Pi 5
 
-## Método 1: Instalación automática (recomendado)
+## Metodo 1: Instalacion automatica (recomendado)
 
-El instalador detecta automáticamente el usuario que ejecuta `sudo` y crea el servicio con ese usuario (no queda fijo en `pi`).
+El instalador detecta automaticamente el usuario que ejecuta `sudo` y crea el servicio con ese usuario.
 
 ### Desde Windows (PowerShell)
 
-1. Asegúrate de tener `scp` y `ssh` disponibles (incluidos en Windows 10+).
-
+1. Asegurate de tener `scp` y `ssh` disponibles (incluidos en Windows 10+).
 2. Desde la carpeta del proyecto:
 
-   ```powershell
-   # Copiar y instalar automáticamente
-   bash deploy.sh pi@192.168.1.XXX
-   ```
+```powershell
+bash deploy.sh pi@192.168.1.XXX
+```
 
-3. Reemplaza `192.168.1.XXX` con la IP de tu Raspberry (o `pi@raspberrypi.local` si está en la misma red).
+3. Reemplaza `192.168.1.XXX` con la IP de tu Raspberry (o usa `pi@raspberrypi.local` en la misma red).
+4. Inicia el servicio:
 
-4. El script te pedirá la contraseña de `pi` una o dos veces. Después, todo se instala solo.
-
-5. Una vez completado, inicia el servicio:
-
-   ```bash
-   ssh pi@192.168.1.XXX "sudo systemctl start vra-controller"
-   ```
+```bash
+ssh pi@192.168.1.XXX "sudo systemctl start vra-controller"
+```
 
 ### Desde Raspberry (SSH)
 
-1. Copia el proyecto manualmente (scp) o descárgalo por otro medio.
-
+1. Copia el proyecto manualmente (scp/git/zip).
 2. Desde la carpeta del proyecto:
 
-   ```bash
-   sudo bash install.sh
-   ```
+```bash
+sudo bash install.sh
+```
 
-   Recomendado: ejecutarlo desde la cuenta final que usará la app (por ejemplo `pi`, `joserc`, etc.).
+3. Inicia:
 
-3. Espera a que termine.
+```bash
+sudo systemctl start vra-controller
+```
 
-4. Inicia:
-
-   ```bash
-   sudo systemctl start vra-controller
-   ```
-
-### Si ya estaba instalado y actualizaste scripts
+### Si ya estaba instalado y actualizaste codigo o scripts
 
 ```bash
 cd ~/VRA-2.0
@@ -54,7 +44,7 @@ sudo systemctl daemon-reload
 sudo systemctl restart vra-controller
 ```
 
-## Método 2: Ejecución manual (sin autoarranque)
+## Metodo 2: Ejecucion manual (sin autoarranque)
 
 ```bash
 cd ~/VRA-2.0
@@ -62,10 +52,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 export VRA_DISPLAY_BACKEND=wayland
-python ui.py
+python -m src.vra.main
 ```
 
-## Comandos útiles
+## Comandos utiles
 
 ```bash
 # Ver estado del servicio
@@ -80,36 +70,45 @@ sudo systemctl stop vra-controller
 # Reiniciar
 sudo systemctl restart vra-controller
 
-# Desabilitar autoarranque
+# Deshabilitar autoarranque
 sudo systemctl disable vra-controller
 
 # Ver nombres de salidas Wayland
 wlr-randr
+```
 
-# Si necesitas cambiar variables de entorno
+## Variables de entorno utiles
+
+```bash
 export VRA_WAYLAND_OUTPUTS=HDMI-A-1,HDMI-A-2
 export VRA_DEFAULT_OUTPUT=HDMI-A-1
-python ui.py
+export VRA_DISPLAY_BACKEND=wayland
+export VRA_FULLSCREEN=1
 ```
 
 ## Troubleshooting
 
-**"No se encontró/cargó wlr-randr"**
+### "No se encontro/cargo wlr-randr"
+
 - Instala: `sudo apt install wlr-randr`
-- Verifica sesión Wayland: `echo $XDG_SESSION_TYPE` (debe ser "wayland")
+- Verifica sesion Wayland: `echo $XDG_SESSION_TYPE` (debe ser `wayland`)
 
-**"No se conecta con display"**
-- Asegúrate de que Wayland/X11 está corriendo en tu sesión gráfica.
-- Si la app corre en headless (sin interfaz gráfica), ajusta para servidor remoto en display.py
+### "No se conecta con display"
 
-**Videos no se reproducen**
+- Asegurate de que Wayland/X11 este corriendo en la sesion grafica.
+- Verifica que existe el socket `wayland-*` en `/run/user/<UID>/`.
+
+### "Videos no se reproducen"
+
 - Instala: `sudo apt install vlc mpv`
-- Comprueba que la carpeta `videos_predeterminados/` tenga videos.
+- Comprueba que `videos_predeterminados/` tenga videos compatibles (`.mp4`, `.mov`, `.avi`, `.mkv`, `.webm`).
 
-**Las salidas HDMI no se encienden/apagan**
-- Verifica nombres reales: `wlr-randr`
-- Ajusta variables de entorno si no coinciden:
-  ```bash
-  export VRA_WAYLAND_OUTPUTS=HDMI-A-1,HDMI-A-2
-  export VRA_DEFAULT_OUTPUT=HDMI-A-1
-  ```
+### "Las salidas HDMI no se encienden/apagan"
+
+- Verifica salidas reales: `wlr-randr`
+- Ajusta:
+
+```bash
+export VRA_WAYLAND_OUTPUTS=HDMI-A-1,HDMI-A-2
+export VRA_DEFAULT_OUTPUT=HDMI-A-1
+```

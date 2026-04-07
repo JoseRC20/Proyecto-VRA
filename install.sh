@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$PROJECT_DIR/.venv"
@@ -8,17 +8,22 @@ SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 WRAPPER_SCRIPT="/usr/local/bin/vra-start"
 APP_USER="${SUDO_USER:-pi}"
 
-echo "=== Instalación VRA 2.1 para Raspberry Pi 5 ==="
+echo "=== Instalacion VRA 2.1 para Raspberry Pi 5 ==="
 echo "Proyecto: $PROJECT_DIR"
 echo "Usuario app: $APP_USER"
 
-if [ "$EUID" -ne 0 ]; then 
+if [ "$EUID" -ne 0 ]; then
    echo "[ERROR] Este script necesita permisos de administrador (sudo)"
    exit 1
 fi
 
 if ! id "$APP_USER" >/dev/null 2>&1; then
    echo "[ERROR] No existe el usuario '$APP_USER'"
+   exit 1
+fi
+
+if [ ! -f "$PROJECT_DIR/requirements.txt" ]; then
+   echo "[ERROR] No se encontro requirements.txt en $PROJECT_DIR"
    exit 1
 fi
 
@@ -29,21 +34,23 @@ apt-get update
 apt-get install -y python3-pip python3-venv vlc mpv wlr-randr
 
 echo "[2] Creando entorno virtual..."
-rm -rf "$VENV_DIR"
-python3 -m venv "$VENV_DIR"
-source "$VENV_DIR/bin/activate"
+if [ ! -d "$VENV_DIR" ]; then
+   python3 -m venv "$VENV_DIR"
+fi
 
 echo "[3] Instalando dependencias Python..."
-pip install --upgrade pip
-pip install -r "$PROJECT_DIR/requirements.txt"
+"$VENV_DIR/bin/pip" install --upgrade pip
+"$VENV_DIR/bin/pip" install -r "$PROJECT_DIR/requirements.txt"
 
 echo "[4] Creando script de arranque..."
-cat > "$WRAPPER_SCRIPT" << EOF
+cat > "$WRAPPER_SCRIPT" << 'EOF'
 #!/bin/bash
-set -e
+set -euo pipefail
+
+PROJECT_DIR="__PROJECT_DIR__"
 
 export DISPLAY=:0
-export XDG_RUNTIME_DIR=/run/user/$APP_UID
+export XDG_RUNTIME_DIR=/run/user/__APP_UID__
 export WAYLAND_DISPLAY=wayland-0
 export QT_QPA_PLATFORM=wayland
 export VRA_DISPLAY_BACKEND=wayland
@@ -94,7 +101,7 @@ if [ -z "${VRA_WAYLAND_OUTPUTS:-}" ]; then
       fi
       echo "[vra-start] Salidas detectadas: $VRA_WAYLAND_OUTPUTS"
    else
-      echo "[vra-start] No se detectaron salidas Wayland; se usarán defaults de la app"
+      echo "[vra-start] No se detectaron salidas Wayland; se usaran defaults de la app"
    fi
 fi
 
@@ -102,9 +109,11 @@ fi
 sleep "$POST_DISPLAY_DELAY"
 
 cd "$PROJECT_DIR"
-source .venv/bin/activate
-exec python ui.py
+exec "$PROJECT_DIR/.venv/bin/python" -m src.vra.main
 EOF
+
+sed -i "s|__APP_UID__|$APP_UID|g" "$WRAPPER_SCRIPT"
+sed -i "s|__PROJECT_DIR__|$PROJECT_DIR|g" "$WRAPPER_SCRIPT"
 chmod +x "$WRAPPER_SCRIPT"
 
 echo "[5] Creando servicio systemd..."
@@ -142,7 +151,7 @@ systemctl enable "$SERVICE_NAME"
 chown -R "$APP_USER":"$APP_USER" "$PROJECT_DIR"
 
 echo ""
-echo "=== Instalación completada ==="
+echo "=== Instalacion completada ==="
 echo ""
 echo "Para iniciar el servicio ahora:"
 echo "  sudo systemctl start $SERVICE_NAME"
