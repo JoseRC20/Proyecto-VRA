@@ -43,11 +43,9 @@ class MainWindow(QMainWindow):
         self.btn_control_page = QPushButton("")
         self.btn_videos_page = QPushButton("")
         self.btn_poweroff = QPushButton("")
-        self.btn_exit = QPushButton("Salir")
         self.btn_control_page.setFixedSize(56, 56)
         self.btn_videos_page.setFixedSize(56, 56)
         self.btn_poweroff.setFixedSize(44, 44)
-        self.btn_exit.setFixedSize(96, 42)
         self.btn_control_page.setCheckable(True)
         self.btn_videos_page.setCheckable(True)
         self.btn_control_page.setChecked(True)
@@ -61,13 +59,11 @@ class MainWindow(QMainWindow):
         self.btn_poweroff.setToolTip("Apagar equipo")
         self.btn_poweroff.setIcon(self._build_power_icon())
         self.btn_poweroff.setIconSize(QSize(22, 22))
-        self.btn_exit.setObjectName("btnExit")
 
         nav_layout.addWidget(self.btn_control_page)
         nav_layout.addWidget(self.btn_videos_page)
         nav_layout.addStretch()
         nav_layout.addWidget(self.btn_poweroff)
-        nav_layout.addWidget(self.btn_exit)
 
         self.stack = QStackedWidget()
         self.control_page = ControlsPage()
@@ -81,7 +77,6 @@ class MainWindow(QMainWindow):
         self.btn_control_page.clicked.connect(lambda: self.change_page(0))
         self.btn_videos_page.clicked.connect(lambda: self.change_page(1))
         self.btn_poweroff.clicked.connect(self.request_shutdown)
-        self.btn_exit.clicked.connect(self.close)
         self.playback_state_changed.connect(self._on_playback_state_changed)
 
         self.apply_styles()

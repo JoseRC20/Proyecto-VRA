@@ -30,6 +30,22 @@ def _env_path(name: str, default: Path) -> Path:
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+
+
+def _default_videos_dir() -> Path:
+    # Prefer the current repository structure, then keep legacy fallbacks.
+    candidates = (
+        PROJECT_DIR / "data" / "videos_predeterminados",
+        PROJECT_DIR / "videos_predeterminados",
+        BASE_DIR / "videos_predeterminados",
+    )
+
+    for path in candidates:
+        if path.exists():
+            return path
+
+    return candidates[0]
 
 
 @dataclass(frozen=True)
@@ -57,7 +73,7 @@ def load_config() -> AppConfig:
         default_output=os.getenv("VRA_DEFAULT_OUTPUT", wayland_outputs[0] if wayland_outputs else "HDMI-A-1"),
         use_stimulus_screens=_env_bool("VRA_USE_STIMULUS_SCREENS", False),
         fullscreen=_env_bool("VRA_FULLSCREEN", os.name != "nt"),
-        videos_dir=_env_path("VRA_VIDEOS_DIR", BASE_DIR / "videos_predeterminados"),
+        videos_dir=_env_path("VRA_VIDEOS_DIR", _default_videos_dir()),
     )
 
 

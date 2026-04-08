@@ -38,7 +38,7 @@ sudo systemctl start vra-controller
 ### Si ya estaba instalado y actualizaste codigo o scripts
 
 ```bash
-cd ~/VRA-2.0
+cd ~/Proyecto-VRA
 sudo bash install.sh
 sudo systemctl daemon-reload
 sudo systemctl restart vra-controller

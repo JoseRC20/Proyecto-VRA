@@ -25,9 +25,16 @@ QMainWindow, QWidget {
 }
 
 #sectionTitle {
+    background-color: white;
     font-size: 22px;
     font-weight: 500;
     color: #111827;
+}
+
+#randomModeCheckbox {
+    background-color: white;
+    color: #111827;
+    font-size: 18px;
 }
 
 #hintLabel {
@@ -36,12 +43,14 @@ QMainWindow, QWidget {
 }
 
 #selectedVideoTitle {
+    background-color: white;
     color: #111827;
     font-size: 22px;
     font-weight: 600;
 }
 
 #selectedVideoValue {
+    background-color: white;
     color: #0f172a;
     font-size: 18px;
     font-weight: 500;
@@ -125,18 +134,6 @@ QPushButton:checked {
 
 #btnRight:pressed {
     background-color: #991b1b;
-}
-
-#btnExit {
-    background-color: #374151;
-}
-
-#btnExit:hover {
-    background-color: #1f2937;
-}
-
-#btnExit:pressed {
-    background-color: #111827;
 }
 
 #btnPowerOff {

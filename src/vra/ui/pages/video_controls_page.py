@@ -31,6 +31,7 @@ class VideoControlsPage(QWidget):
 
         list_card = SectionCard("Videos disponibles")
         self.random_mode_checkbox = QCheckBox("Aleatorio (sin repetir consecutivamente)")
+        self.random_mode_checkbox.setObjectName("randomModeCheckbox")
         self.random_mode_checkbox.setChecked(True)
         list_card.body_layout.addWidget(self.random_mode_checkbox)
 
